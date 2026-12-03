@@ -1,4 +1,5 @@
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
@@ -226,6 +227,39 @@ app.post('/api/investidor10/sync', (req: Request, res: Response) => {
 app.post('/api/gemini/analyze-expenses', async (req: Request, res: Response) => {
   try {
     const { income, expenses, budgets, month } = req.body;
+
+    if (!expenses || expenses.length === 0) {
+      return res.json({
+        overallHealthScore: 100,
+        summary: `Você ainda não possui despesas cadastradas para o mês de ${month || 'atual'}. Cadastre seus lançamentos no botão '+ Novo Lançamento' para ativar a análise inteligente!`,
+        keyInsights: [
+          'Nenhuma despesa registrada até o momento.',
+          'Cadastre sua receita mensal para habilitar o cálculo da regra 50-30-20.',
+          'Defina os tetos em Orçamentos para ativar alertas de limites.',
+        ],
+        monthlySavingsTips: [
+          {
+            category: 'Planejamento',
+            action: 'Comece definindo um teto mensal para suas principais categorias (Alimentação, Moradia e Lazer)',
+            potentialMonthlySaving: 250.0,
+            impact: 'Alto',
+          },
+          {
+            category: 'Investimentos',
+            action: 'Adote o princípio de pagar-se primeiro: poupe ao menos 10% a 20% da sua renda antes dos gastos',
+            potentialMonthlySaving: 300.0,
+            impact: 'Alto',
+          },
+        ],
+        budgetAlerts: [],
+        rule50_30_20: {
+          needsPercentage: 0,
+          wantsPercentage: 0,
+          savingsPercentage: 0,
+          assessment: 'Aguardando seus primeiros lançamentos para calcular a divisão da sua renda.',
+        },
+      });
+    }
 
     if (!apiKey) {
       // Fallback response if API key is not configured in local environment
@@ -579,9 +613,9 @@ async function startServer() {
     });
   }
 
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 FinVance Server rodando na porta ${PORT} (dev: http://localhost:${PORT})`);
+    console.log(`🚀 FinVance Server rodando na porta ${PORT}`);
   });
 }
 

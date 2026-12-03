@@ -156,7 +156,11 @@ export const BudgetsView: React.FC = () => {
                     {item.category}
                   </h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    {item.isOver ? (
+                    {item.monthlyLimit === 0 ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-zinc-400">
+                        <span>Sem limite definido</span>
+                      </span>
+                    ) : item.isOver ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                         <AlertCircle className="w-3 h-3" />
                         Estourado ({item.percent.toFixed(0)}%)

@@ -80,14 +80,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
   const totalBudgetLimit = categories.reduce((sum, c) => sum + c.monthlyLimit, 0);
   const budgetUsagePercent = totalBudgetLimit > 0 ? (totalExpense / totalBudgetLimit) * 100 : 0;
 
-  // Monthly History Mock for the interactive chart (last 6 months)
+  // Monthly History for the interactive chart (last 6 months)
   const monthlyFlow = [
-    { month: 'Abr', income: 8400, expense: 4100 },
-    { month: 'Mai', income: 8600, expense: 4350 },
-    { month: 'Jun', income: 8900, expense: 4600 },
-    { month: 'Jul', income: 9100, expense: 4200 },
-    { month: 'Ago', income: 9400, expense: 4800 },
-    { month: 'Set', income: totalIncome || 10228.5, expense: totalExpense || 4701.3 },
+    { month: 'Abr', income: 0, expense: 0 },
+    { month: 'Mai', income: 0, expense: 0 },
+    { month: 'Jun', income: 0, expense: 0 },
+    { month: 'Jul', income: 0, expense: 0 },
+    { month: 'Ago', income: 0, expense: 0 },
+    { month: 'Set', income: totalIncome, expense: totalExpense },
   ];
 
   // Category Breakdown for the donut chart / progress bars
@@ -169,13 +169,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
               <ArrowUpRight className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
+            <div className="mt-3">
             <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
               {formatMoney(totalIncome)}
             </div>
             <div className="flex items-center gap-1 mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+8.2% vs mês anterior</span>
+              {totalIncome > 0 ? (
+                <>
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Entradas ativas no mês</span>
+                </>
+              ) : (
+                <span className="text-zinc-400 font-normal">Aguardando novos lançamentos</span>
+              )}
             </div>
           </div>
         </div>
@@ -263,8 +269,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
               </span>
             </div>
             <p className="text-xs text-zinc-700 dark:text-zinc-300 mt-0.5 leading-relaxed">
-              Detectamos que seus gastos com <strong>Alimentação fora de casa</strong> atingiram 83% do orçamento.
-              Além disso, o FII <strong>MXRF11</strong> está com P/VP em 0,98 no Investidor 10 (oportunidade de aporte com desconto).
+              {transactions.length === 0 && investments.length === 0 ? (
+                <>
+                  Bem-vindo ao <strong>FinVance</strong>! Cadastre seus primeiros lançamentos de receitas, despesas e ativos do <strong>Investidor 10</strong> para receber diagnósticos e projeções inteligentes da IA.
+                </>
+              ) : categoryExpenses.length > 0 ? (
+                <>
+                  Seus gastos em <strong>{categoryExpenses[0].category}</strong> somam {formatMoney(categoryExpenses[0].spent)}.
+                  Abra o assistente para receber orientações de economia e oportunidades de aporte.
+                </>
+              ) : (
+                <>
+                  Você possui <strong>{investments.length} ativos</strong> monitorados com cotações da B3. Abra a IA para ver análises de múltiplos e oportunidades de compra do dia.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -427,31 +445,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
             </div>
 
             <div className="mt-4 space-y-3.5">
-              {categoryExpenses.slice(0, 5).map((cat) => (
-                <div key={cat.category} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                      {cat.category}
-                    </span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                      {formatMoney(cat.spent)}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        backgroundColor: cat.color,
-                        width: `${Math.min(cat.percent, 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                    <span>{cat.percent.toFixed(0)}% do limite</span>
-                    <span>Meta: {formatMoney(cat.limit)}</span>
-                  </div>
+              {categoryExpenses.length === 0 ? (
+                <div className="py-8 text-center text-xs text-zinc-400">
+                  <p>Nenhuma despesa registrada neste mês.</p>
+                  <p className="text-[11px] text-zinc-500 mt-1">Os gastos por categoria aparecerão aqui assim que você adicionar lançamentos.</p>
                 </div>
-              ))}
+              ) : (
+                categoryExpenses.slice(0, 5).map((cat) => (
+                  <div key={cat.category} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                        {cat.category}
+                      </span>
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {formatMoney(cat.spent)}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          backgroundColor: cat.color,
+                          width: `${Math.min(cat.percent, 100)}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <span>{cat.percent.toFixed(0)}% do limite</span>
+                      <span>Meta: {formatMoney(cat.limit)}</span>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -489,56 +514,68 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
           </div>
 
           <div className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800/60">
-            {investments.slice(0, 4).map((asset) => {
-              const totalVal = asset.quantity * asset.currentPrice;
-              const profitVal = (asset.currentPrice - asset.averagePrice) * asset.quantity;
-              const profitPct = ((asset.currentPrice - asset.averagePrice) / asset.averagePrice) * 100;
+            {investments.length === 0 ? (
+              <div className="py-8 text-center text-xs text-zinc-400 space-y-2">
+                <p>Nenhum ativo cadastrado na sua carteira ainda.</p>
+                <button
+                  onClick={() => setActiveTab('investments')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                >
+                  + Cadastrar Primeiro Ativo
+                </button>
+              </div>
+            ) : (
+              investments.slice(0, 4).map((asset) => {
+                const totalVal = asset.quantity * asset.currentPrice;
+                const profitVal = (asset.currentPrice - asset.averagePrice) * asset.quantity;
+                const profitPct = ((asset.currentPrice - asset.averagePrice) / asset.averagePrice) * 100;
 
-              return (
-                <div key={asset.id} className="py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center font-extrabold text-xs text-zinc-900 dark:text-white">
-                      {asset.ticker.slice(0, 4)}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-xs text-zinc-900 dark:text-white">
-                          {asset.ticker}
-                        </span>
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                          {asset.type}
-                        </span>
-                        {asset.p_vp && asset.p_vp < 1 && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                            P/VP {asset.p_vp.toFixed(2)}
-                          </span>
-                        )}
+                return (
+                  <div key={asset.id} className="py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center font-extrabold text-xs text-zinc-900 dark:text-white">
+                        {asset.ticker.slice(0, 4)}
                       </div>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[140px]">
-                        {asset.name}
-                      </p>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-xs text-zinc-900 dark:text-white">
+                            {asset.ticker}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                            {asset.type}
+                          </span>
+                          {asset.p_vp && asset.p_vp < 1 && (
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                              P/VP {asset.p_vp.toFixed(2)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[140px]">
+                          {asset.name}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="text-right">
-                    <div className="font-extrabold text-xs text-zinc-900 dark:text-white">
-                      {formatMoney(totalVal)}
-                    </div>
-                    <div className="flex items-center justify-end gap-1.5 text-[11px]">
-                      <span className="text-zinc-400">{asset.quantity} cotas</span>
-                      <span
-                        className={`font-semibold ${
-                          profitVal >= 0 ? 'text-emerald-500' : 'text-rose-500'
-                        }`}
-                      >
-                        {profitVal >= 0 ? '+' : ''}
-                        {profitPct.toFixed(1)}%
-                      </span>
+                    <div className="text-right">
+                      <div className="font-extrabold text-xs text-zinc-900 dark:text-white">
+                        {formatMoney(totalVal)}
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5 text-[11px]">
+                        <span className="text-zinc-400">{asset.quantity} cotas</span>
+                        <span
+                          className={`font-semibold ${
+                            profitVal >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                          }`}
+                        >
+                          {profitVal >= 0 ? '+' : ''}
+                          {profitPct.toFixed(1)}%
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
 
@@ -558,55 +595,67 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewTransacti
           </div>
 
           <div className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800/60">
-            {transactions.slice(0, 4).map((tx) => (
-              <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      tx.type === 'receita'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                        : tx.type === 'investimento'
-                        ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    {tx.type === 'receita' ? (
-                      <ArrowUpRight className="w-4 h-4" />
-                    ) : tx.type === 'investimento' ? (
-                      <TrendingUp className="w-4 h-4" />
-                    ) : (
-                      <ArrowDownRight className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div>
-                    <span className="font-semibold text-xs text-zinc-900 dark:text-white line-clamp-1">
-                      {tx.description}
-                    </span>
-                    <div className="flex items-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
-                      <span>{tx.category}</span>
-                      <span>•</span>
-                      <span>{new Date(tx.date).toLocaleDateString('pt-BR')}</span>
-                      <span>•</span>
-                      <span>{tx.paymentMethod}</span>
+            {transactions.length === 0 ? (
+              <div className="py-8 text-center text-xs text-zinc-400 space-y-2">
+                <p>Nenhum lançamento registrado ainda.</p>
+                <button
+                  onClick={onOpenNewTransaction}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                >
+                  + Cadastrar Primeiro Lançamento
+                </button>
+              </div>
+            ) : (
+              transactions.slice(0, 4).map((tx) => (
+                <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        tx.type === 'receita'
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          : tx.type === 'investimento'
+                          ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                          : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {tx.type === 'receita' ? (
+                        <ArrowUpRight className="w-4 h-4" />
+                      ) : tx.type === 'investimento' ? (
+                        <TrendingUp className="w-4 h-4" />
+                      ) : (
+                        <ArrowDownRight className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div>
+                      <span className="font-semibold text-xs text-zinc-900 dark:text-white line-clamp-1">
+                        {tx.description}
+                      </span>
+                      <div className="flex items-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
+                        <span>{tx.category}</span>
+                        <span>•</span>
+                        <span>{new Date(tx.date).toLocaleDateString('pt-BR')}</span>
+                        <span>•</span>
+                        <span>{tx.paymentMethod}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="text-right shrink-0">
-                  <span
-                    className={`font-black text-xs ${
-                      tx.type === 'receita'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : tx.type === 'investimento'
-                        ? 'text-indigo-600 dark:text-indigo-400'
-                        : 'text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    {tx.type === 'receita' ? '+' : '-'} {formatMoney(tx.amount)}
-                  </span>
+                  <div className="text-right shrink-0">
+                    <span
+                      className={`font-black text-xs ${
+                        tx.type === 'receita'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : tx.type === 'investimento'
+                          ? 'text-indigo-600 dark:text-indigo-400'
+                          : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {tx.type === 'receita' ? '+' : '-'} {formatMoney(tx.amount)}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>

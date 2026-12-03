@@ -67,15 +67,15 @@ export const ReportsView: React.FC = () => {
     .filter((c) => c.spent > 0)
     .sort((a, b) => b.spent - a.spent);
 
-  // Compound Interest Wealth Projection (Aporte de R$ 2.000/mês + Rendimento 10% a.a.)
-  const monthlyAporte = 2000;
+  // Compound Interest Wealth Projection
+  const [monthlyAporte, setMonthlyAporte] = useState<number>(500);
   const annualReturnRate = 0.105; // 10.5% a.a. (CDI / Selic + FIIs)
   const monthlyRate = Math.pow(1 + annualReturnRate, 1 / 12) - 1;
 
   const calculateFutureValue = (months: number) => {
     let futureVal = totalInvested;
     for (let m = 0; m < months; m++) {
-      futureVal = futureVal * (1 + monthlyRate) + monthlyAporte;
+      futureVal = futureVal * (1 + monthlyRate) + (monthlyAporte || 0);
     }
     return futureVal;
   };
@@ -133,9 +133,19 @@ export const ReportsView: React.FC = () => {
           <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">
             {savingsRate.toFixed(1)}%
           </div>
-          <div className="text-xs text-emerald-500 font-semibold mt-1 flex items-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5" />
-            <span>Acima da meta recomendada (20%)</span>
+          <div className="text-xs text-zinc-500 font-semibold mt-1 flex items-center gap-1">
+            {totalIncome === 0 ? (
+              <span className="text-zinc-400 font-normal">Aguardando lançamentos de receitas</span>
+            ) : savingsRate >= 20 ? (
+              <span className="text-emerald-500 font-bold flex items-center gap-1">
+                <CheckCircle className="w-3.5 h-3.5" />
+                Acima da meta recomendada (20%)
+              </span>
+            ) : savingsRate > 0 ? (
+              <span className="text-amber-500 font-bold">Abaixo da meta recomendada (20%)</span>
+            ) : (
+              <span className="text-rose-500 font-bold">Gastos superando receitas</span>
+            )}
           </div>
         </div>
 
@@ -241,16 +251,30 @@ export const ReportsView: React.FC = () => {
 
       {/* Wealth Projection Simulator */}
       <div className="p-6 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950/70 border border-emerald-800/40 text-white shadow-xl space-y-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Simulador de Liberdade Financeira (Juros Compostos)
-            </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Simulador de Liberdade Financeira (Juros Compostos)
+              </h3>
+            </div>
+            <p className="text-xs text-zinc-400 mt-1">
+              Projeção patrimonial considerando rentabilidade média de 10,5% a.a. (CDI/B3)
+            </p>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
-            Projeção patrimonial considerando aporte mensal de R$ 2.000,00 e rentabilidade média de 10,5% a.a.
-          </p>
+
+          <div className="flex items-center gap-2 bg-zinc-800/80 px-3 py-1.5 rounded-xl border border-zinc-700/60">
+            <span className="text-xs text-zinc-300 font-semibold whitespace-nowrap">Aporte Mensal: R$</span>
+            <input
+              type="number"
+              step="50"
+              min="0"
+              value={monthlyAporte}
+              onChange={(e) => setMonthlyAporte(Number(e.target.value) || 0)}
+              className="w-24 px-2 py-0.5 text-xs rounded bg-zinc-950 border border-zinc-700 text-emerald-400 font-bold focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">

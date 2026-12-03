@@ -361,7 +361,24 @@ export const DebtorsView: React.FC = () => {
 
       {/* Debtors List / Table */}
       <div className="space-y-4">
-        {filteredDebtors.length === 0 ? (
+        {debtors.length === 0 ? (
+          <div className="p-12 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-400 space-y-3">
+            <HandCoins className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
+            <div>
+              <h3 className="text-sm font-bold text-zinc-700 dark:text-zinc-200">Nenhum devedor cadastrado</h3>
+              <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+                Anote aqui as pessoas que ainda te devem dinheiro, juros combinados e datas de vencimento para calcular seus ganhos e cobrar em dia.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Cadastrar Pessoa Que Me Deve</span>
+            </button>
+          </div>
+        ) : filteredDebtors.length === 0 ? (
           <div className="p-12 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-400">
             Nenhum registro encontrado com o filtro selecionado.
           </div>

@@ -59,6 +59,7 @@ interface FinanceContextType {
   // Open Finance Banks
   banks: BankAccount[];
   toggleBankConnection: (bankId: string) => void;
+  updateBankBalance: (bankId: string, balance: number) => void;
   syncBank: (bankId: string) => Promise<void>;
   isSyncingBank: string | null;
 
@@ -83,6 +84,9 @@ interface FinanceContextType {
   activeTab: 'dashboard' | 'transactions' | 'budgets' | 'investments' | 'openfinance' | 'debtors' | 'ai' | 'reports';
   setActiveTab: (tab: 'dashboard' | 'transactions' | 'budgets' | 'investments' | 'openfinance' | 'debtors' | 'ai' | 'reports') => void;
 
+  // Reset / Clear all data
+  clearAllData: () => void;
+
   // AI Cached State
   aiExpensesAnalysis: AIExpensesAnalysis | null;
   setAiExpensesAnalysis: (data: AIExpensesAnalysis | null) => void;
@@ -99,24 +103,41 @@ const CURRENCY_RATES: Record<SupportedCurrency, number> = {
   BTC: 0.00000274,
 };
 
+// Auto-clean old mock data on first load after clean request
+if (typeof window !== 'undefined') {
+  const version = localStorage.getItem('finvance_data_version');
+  if (version !== 'v6_fresh_start') {
+    localStorage.removeItem('finvance_transactions');
+    localStorage.removeItem('finvance_investments');
+    localStorage.removeItem('finvance_debtors');
+    localStorage.removeItem('finvance_banks');
+    localStorage.removeItem('finvance_categories');
+    localStorage.removeItem('finvance_notifications');
+    localStorage.removeItem('finvance_current_user');
+    localStorage.removeItem('finvance_registered_users');
+    localStorage.removeItem('finvance_ai_expenses');
+    localStorage.removeItem('finvance_ai_investments');
+    localStorage.setItem('finvance_data_version', 'v6_fresh_start');
+  }
+}
+
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Authentication State
+  // Authentication State - Defaults to null so user can register their own account on first entry
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('finvance_current_user');
     if (saved) {
       try {
         return JSON.parse(saved);
       } catch (e) {
-        return DEFAULT_USER;
+        return null;
       }
     }
-    // Default to DEFAULT_USER so returning/registered user enters directly
-    return DEFAULT_USER;
+    return null;
   });
 
   const login = (email: string, password?: string) => {
     const registeredUsersStr = localStorage.getItem('finvance_registered_users');
-    let registeredUsers: User[] = registeredUsersStr ? JSON.parse(registeredUsersStr) : [DEFAULT_USER];
+    let registeredUsers: User[] = registeredUsersStr ? JSON.parse(registeredUsersStr) : [];
 
     const found = registeredUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (found) {
@@ -143,7 +164,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const register = (name: string, email: string, password?: string) => {
     const registeredUsersStr = localStorage.getItem('finvance_registered_users');
-    let registeredUsers: User[] = registeredUsersStr ? JSON.parse(registeredUsersStr) : [DEFAULT_USER];
+    let registeredUsers: User[] = registeredUsersStr ? JSON.parse(registeredUsersStr) : [];
 
     const existing = registeredUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (existing) {
@@ -360,7 +381,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Investidor 10 Sync State
   const [isSyncingInvestidor10, setIsSyncingInvestidor10] = useState(false);
-  const [lastInvestidor10Sync, setLastInvestidor10Sync] = useState<string | null>('Hoje às 09:42');
+  const [lastInvestidor10Sync, setLastInvestidor10Sync] = useState<string | null>(null);
   const [isSyncingBank, setIsSyncingBank] = useState<string | null>(null);
 
   // AI Analysis Cache
@@ -521,13 +542,19 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           return {
             ...b,
             connected: nextState,
-            balance: nextState ? (b.balance > 0 ? b.balance : 3450.0) : 0,
+            balance: nextState ? (b.balance > 0 ? b.balance : 0) : 0,
             accountNumber: nextState ? (b.accountNumber || `${Math.floor(10000 + Math.random() * 90000)}-${Math.floor(Math.random() * 9)}`) : '',
             lastSync: nextState ? new Date().toISOString() : null,
           };
         }
         return b;
       })
+    );
+  };
+
+  const updateBankBalance = (bankId: string, balance: number) => {
+    setBanks((prev) =>
+      prev.map((b) => (b.id === bankId ? { ...b, balance, lastSync: new Date().toISOString() } : b))
     );
   };
 
@@ -626,6 +653,24 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     })
     .filter(Boolean) as { category: string; spent: number; limit: number; percent: number; status: 'warning' | 'danger' }[];
 
+  const clearAllData = () => {
+    localStorage.removeItem('finvance_transactions');
+    localStorage.removeItem('finvance_investments');
+    localStorage.removeItem('finvance_debtors');
+    localStorage.removeItem('finvance_banks');
+    localStorage.removeItem('finvance_categories');
+    localStorage.removeItem('finvance_notifications');
+    localStorage.removeItem('finvance_current_user');
+    localStorage.removeItem('finvance_registered_users');
+    setTransactions([]);
+    setInvestments([]);
+    setDebtors([]);
+    setBanks(INITIAL_BANKS);
+    setCategories(INITIAL_CATEGORIES);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setCurrentUser(null);
+  };
+
   return (
     <FinanceContext.Provider
       value={{
@@ -633,6 +678,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         login,
         register,
         logout,
+        clearAllData,
         transactions,
         addTransaction,
         deleteTransaction,
@@ -655,6 +701,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         syncInvestidor10,
         banks,
         toggleBankConnection,
+        updateBankBalance,
         syncBank,
         isSyncingBank,
         currentCurrency,

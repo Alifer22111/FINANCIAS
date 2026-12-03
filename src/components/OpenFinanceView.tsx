@@ -13,12 +13,15 @@ import {
   ArrowRight,
   ExternalLink,
   ChevronRight,
+  Edit2,
+  Check,
 } from 'lucide-react';
 
 export const OpenFinanceView: React.FC = () => {
   const {
     banks,
     toggleBankConnection,
+    updateBankBalance,
     syncBank,
     isSyncingBank,
     importBankTransactions,
@@ -27,6 +30,8 @@ export const OpenFinanceView: React.FC = () => {
   } = useFinance();
 
   const [connectingBankId, setConnectingBankId] = useState<string | null>(null);
+  const [editingBalanceBankId, setEditingBalanceBankId] = useState<string | null>(null);
+  const [newBalanceInput, setNewBalanceInput] = useState('');
 
   const connectedBanks = banks.filter((b) => b.connected);
   const totalBalance = connectedBanks.reduce((sum, b) => sum + b.balance, 0);
@@ -158,9 +163,48 @@ export const OpenFinanceView: React.FC = () => {
                   <div className="mt-4 space-y-3">
                     <div className="flex items-baseline justify-between text-xs">
                       <span className="text-zinc-500">Saldo em Conta Corrente</span>
-                      <span className="text-base font-black text-zinc-900 dark:text-white">
-                        {formatMoney(bank.balance)}
-                      </span>
+                      {editingBalanceBankId === bank.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            step="0.01"
+                            autoFocus
+                            placeholder="0,00"
+                            value={newBalanceInput}
+                            onChange={(e) => setNewBalanceInput(e.target.value)}
+                            className="w-24 px-2 py-0.5 text-xs rounded border border-emerald-500 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white font-bold"
+                          />
+                          <button
+                            onClick={() => {
+                              const val = parseFloat(newBalanceInput.replace(',', '.'));
+                              if (!isNaN(val)) {
+                                updateBankBalance(bank.id, val);
+                              }
+                              setEditingBalanceBankId(null);
+                            }}
+                            className="p-1 rounded bg-emerald-600 text-white text-[10px]"
+                            title="Salvar saldo"
+                          >
+                            <Check className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-base font-black text-zinc-900 dark:text-white">
+                            {formatMoney(bank.balance)}
+                          </span>
+                          <button
+                            onClick={() => {
+                              setEditingBalanceBankId(bank.id);
+                              setNewBalanceInput(bank.balance.toString());
+                            }}
+                            className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded transition-colors"
+                            title="Editar saldo real"
+                          >
+                            <Edit2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-baseline justify-between text-xs">

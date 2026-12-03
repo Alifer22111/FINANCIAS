@@ -58,7 +58,7 @@ export const AIAssistantView: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          income: income || 9800,
+          income: income || 0,
           expenses: monthExpenses,
           budgets: categories,
           month: 'Setembro/2026',

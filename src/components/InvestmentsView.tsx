@@ -408,7 +408,27 @@ export const InvestmentsView: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-              {filteredInvestments.map((asset) => {
+              {filteredInvestments.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="text-center py-12 text-zinc-400">
+                    <div className="max-w-sm mx-auto space-y-3">
+                      <TrendingUp className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
+                      <div>
+                        <h3 className="text-sm font-bold text-zinc-700 dark:text-zinc-200">Nenhum ativo cadastrado na carteira</h3>
+                        <p className="text-xs text-zinc-400 mt-1">Cadastre seus ativos para acompanhar cotações e dividendos em tempo real integrados com o Investidor 10.</p>
+                      </div>
+                      <button
+                        onClick={() => setIsAddModalOpen(true)}
+                        className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Cadastrar Primeiro Ativo</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredInvestments.map((asset) => {
                 const totalVal = asset.quantity * asset.currentPrice;
                 const totalCost = asset.quantity * asset.averagePrice;
                 const profitVal = totalVal - totalCost;
@@ -550,7 +570,7 @@ export const InvestmentsView: React.FC = () => {
                     </td>
                   </tr>
                 );
-              })}
+              }))}
             </tbody>
           </table>
         </div>

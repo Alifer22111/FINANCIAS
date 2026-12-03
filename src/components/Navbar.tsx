@@ -21,6 +21,7 @@ import {
   HandCoins,
   User,
   LogOut,
+  Trash2,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -43,6 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewTransaction }) => {
     syncInvestidor10,
     currentUser,
     logout,
+    clearAllData,
     overdueDebtorsCount,
   } = useFinance();
 
@@ -275,10 +277,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewTransaction }) => {
                         logout();
                         setShowUserDropdown(false);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                     >
                       <LogOut className="w-3.5 h-3.5" />
-                      <span>Sair / Trocar de Conta</span>
+                      <span>Sair da Conta</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        if (window.confirm('Tem certeza que deseja zerar e apagar todos os dados e cadastrar tudo do zero?')) {
+                          clearAllData();
+                          setShowUserDropdown(false);
+                        }
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors border-t border-zinc-100 dark:border-zinc-800/80 pt-2"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Zerar Tudo / Começar do Zero</span>
                     </button>
                   </div>
                 )}

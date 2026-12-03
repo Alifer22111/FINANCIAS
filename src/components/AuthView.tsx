@@ -16,7 +16,7 @@ import {
 export const AuthView: React.FC = () => {
   const { login, register } = useFinance();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,10 +52,6 @@ export const AuthView: React.FC = () => {
         setErrorMsg(res.message);
       }
     }
-  };
-
-  const handleQuickDemo = () => {
-    login('alifersilva0707@gmail.com', '123456');
   };
 
   return (
@@ -204,25 +200,10 @@ export const AuthView: React.FC = () => {
           </button>
         </form>
 
-        {/* Quick Demo Access */}
-        <div className="pt-2 border-t border-zinc-800/80 text-center space-y-2">
-          <p className="text-[11px] text-zinc-500">
-            Deseja testar sem digitar agora?
-          </p>
-          <button
-            type="button"
-            onClick={handleQuickDemo}
-            className="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-zinc-800 hover:bg-zinc-800/60 text-zinc-300 transition-colors flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Entrar com Conta de Demonstração (Álifer Silva)</span>
-          </button>
-        </div>
-
         {/* Security Footer */}
-        <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-500">
+        <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-500 pt-2">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Sessão local segura salva em seu navegador</span>
+          <span>Sessão local segura • Entrada direta automática nas próximas visitas</span>
         </div>
       </div>
     </div>
